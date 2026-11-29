@@ -23,6 +23,7 @@ public class ReactionController : ControllerBase
         this.dataBase = unitOfWork;
     }
 
+    [ApiExplorerSettings(IgnoreApi = true)]
     [Authorize]
     [HttpPut]
     [HttpPost]

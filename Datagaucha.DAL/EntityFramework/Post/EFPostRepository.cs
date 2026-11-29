@@ -59,6 +59,7 @@ public class EFPostRepository(DatagauchaDbContext dbContext) : IPostRepository
     public async Task<List<Domain.Post.Post>> GetPostsByUserId(long userId)
     {
         return await this.dbContext.Posts
+            .Include(post => post.Comments)
             .Where(post => post.User != null && post.User.Id == userId)
             .ToListAsync();
     }

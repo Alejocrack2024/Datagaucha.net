@@ -150,6 +150,11 @@ public class EFUnitOfWork(DatagauchaDbContext context) : IUnitOfWork
         return _context.SaveChangesAsync(cancellationToken);
     }
 
+    public Task<Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction> BeginTransactionAsync()
+    {
+        return _context.Database.BeginTransactionAsync();
+    }
+
     public void Dispose()
     {
         _context.Dispose();
