@@ -4,10 +4,12 @@
 using System.Text;
 using Datagaucha.API.Middleware;
 using Datagaucha.DAL.EntityFramework;
+using Datagaucha.Domain.Post;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +55,8 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(options =>
 {
+    options.OperationFilter<ReactionRequestFormatsOperationFilter>();
+
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -142,3 +146,45 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+public class ReactionRequestFormatsOperationFilter : IOperationFilter
+{
+    public void Apply(
+        OpenApiOperation operation,
+        OperationFilterContext context)
+    {
+        string? path = context.ApiDescription.RelativePath;
+        string? method = context.ApiDescription.HttpMethod;
+
+        if (!string.Equals(
+                path?.Trim('/'),
+                "api/reaction",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (method != "POST" && method != "PUT")
+        {
+            return;
+        }
+
+        var schema = context.SchemaGenerator.GenerateSchema(
+            typeof(ReactionRequest),
+            context.SchemaRepository);
+
+        operation.RequestBody ??= new OpenApiRequestBody();
+
+        operation.RequestBody.Content["multipart/form-data"] =
+            new OpenApiMediaType
+            {
+                Schema = schema
+            };
+
+        operation.RequestBody.Content["application/x-www-form-urlencoded"] =
+            new OpenApiMediaType
+            {
+                Schema = schema
+            };
+    }
+}

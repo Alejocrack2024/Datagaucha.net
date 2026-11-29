@@ -42,16 +42,29 @@ public class BanController(IUnitOfWork unitOfWork) : ControllerBase
             ExpiresAt = request.expiresAt
         };
 
-        await this.dataBase.BanRepository.Create(ban);
-        await this.dataBase.SaveChangesAsync();
+        using var transaction = await this.dataBase.BeginTransactionAsync();
 
-        // Borrar todos los posts del usuario baneado
-        List<Post> posts = await this.dataBase.PostRepository.GetPostsByUserId(bannedUser.Id);
-        foreach (Post post in posts)
+        try
         {
-            await this.dataBase.PostRepository.Delete(post);
+            // 1) Borrar posts PRIMERO
+            List<Post> posts = await this.dataBase.PostRepository.GetPostsByUserId(bannedUser.Id);
+            foreach (Post post in posts)
+            {
+                await this.dataBase.PostRepository.Delete(post);
+            }
+            await this.dataBase.SaveChangesAsync();
+
+            // 2) Recién después crear el ban
+            await this.dataBase.BanRepository.Create(ban);
+            await this.dataBase.SaveChangesAsync();
+
+            await transaction.CommitAsync();
         }
-        await this.dataBase.SaveChangesAsync();
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
 
         return Ok(new ResponseDTO<BanDTO>
         {

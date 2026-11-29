@@ -7,12 +7,15 @@ using Datagaucha.DAL.interfaces.Post;
 using Datagaucha.DAL.interfaces.Security;
 using Datagaucha.DAL.interfaces.Social;
 using Datagaucha.Domain.Auth;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Datagaucha.DAL.interfaces;
 
 public interface IUnitOfWork : IDisposable
 {
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+
+    Task<IDbContextTransaction> BeginTransactionAsync();
 
     IUserRepository UserRepository { get; }
 
