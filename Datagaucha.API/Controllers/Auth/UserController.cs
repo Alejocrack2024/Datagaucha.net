@@ -132,6 +132,39 @@ public class UserController : ControllerBase
     }
 
     [Authorize]
+    [HttpGet("public-profile")]
+    public async Task<IActionResult> GetPublicProfile([FromQuery] string userName)
+    {
+        User? user = await dataBase.UserRepository.GetuserByUserName(userName);
+        if (user == null)
+        {
+            throw new BusinessNotFoundException("El usuario no existe.");
+        }
+
+        Ban? ban = await dataBase.BanRepository.GetBanByUserId(user.Id);
+        if (ban != null && (ban.ExpiresAt == null || ban.ExpiresAt > DateTime.UtcNow))
+        {
+            throw new BusinessNotFoundException("El usuario no existe.");
+        }
+
+        PublicUserProfileResponse response = new PublicUserProfileResponse
+        {
+            id = user.Id,
+            name = user.Name,
+            userName = user.UserName,
+            avatarUrl = user.GetAvatarurl()
+        };
+
+        return Ok(new ResponseDTO<PublicUserProfileResponse>
+        {
+            code = (int)HttpStatusCode.OK,
+            message = "Perfil obtenido correctamente",
+            success = true,
+            payload = response
+        });
+    }
+
+    [Authorize]
     [HttpPut("profile")]
     public async Task<IActionResult> UpdateProfile(
         [FromForm] UpdateProfileRequest request)
