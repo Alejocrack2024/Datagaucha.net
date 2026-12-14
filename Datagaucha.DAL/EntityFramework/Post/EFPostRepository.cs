@@ -30,7 +30,6 @@ public class EFPostRepository(DatagauchaDbContext dbContext) : IPostRepository
 
         long userId = user.Id;
 
-        // Solo mis posts o los de gente que sigo
         posts = posts.Where(post =>
             post.User!.Id == userId
             || dbContext.Follows.Any(f =>

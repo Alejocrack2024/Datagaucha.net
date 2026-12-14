@@ -112,7 +112,6 @@ builder.Services.AddScoped<JwtTokenGenerator>();
 
 var app = builder.Build();
 
-// ⬇️ ESTO ES LO QUE FALTA PARA ARREGLAR EL 405 DE LAS PETICIONES OPTIONS ⬇️
 app.Use(async (context, next) =>
 {
     if (context.Request.Method == "OPTIONS")
@@ -126,7 +125,6 @@ app.Use(async (context, next) =>
     }
     await next();
 });
-// ⬆️ FIN DEL FIX ⬆️
 
 app.UseCors("FrontendPolicy");
 
