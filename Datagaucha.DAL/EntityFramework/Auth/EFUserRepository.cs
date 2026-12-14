@@ -58,4 +58,22 @@ public class EFUserRepository(DatagauchaDbContext dbContext) : IUserRepository
             .Take(pageSize)
             .ToListAsync();
     }
+
+    public Task<bool> Update(User user)
+    {
+        this.dbContext.Users.Update(user);
+        return Task.FromResult(true);
+    }
+
+    public async Task<bool> Delete(long userId)
+    {
+        User? user = await GetuserById(userId);
+        if (user == null)
+        {
+            return false;
+        }
+
+        this.dbContext.Users.Remove(user);
+        return true;
+    }
 }

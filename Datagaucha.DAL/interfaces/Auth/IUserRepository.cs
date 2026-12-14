@@ -14,4 +14,8 @@ public interface IUserRepository
     Task<User?> GetuserById(long userId);
 
     Task<List<User>> GetUsers(int currentPage, int pageSize, string? search);
+
+    Task<bool> Update(User user);
+
+    Task<bool> Delete(long userId);
 }
